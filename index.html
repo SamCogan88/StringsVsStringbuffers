@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>String & StringBuffer Interactive Tutorial</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .charbox {
+      display: inline-block;
+      padding: 0.5rem 0.6rem;
+      margin: 0.15rem;
+      border: 1px solid #475569;
+      border-radius: 0.375rem;
+      background: #0f172a;
+      color: #e5e7eb;
+      min-width: 2rem;
+      text-align: center;
+      position: relative;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .index {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      position: absolute;
+      top: -0.9rem;
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+    .highlight {
+      background: #facc15 !important;
+      color: #111827 !important;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <header class="mb-8 text-center">
+      <h1 class="text-3xl font-bold mb-2">Java Strings &amp; StringBuffer</h1>
+      <p class="text-slate-300">Enter one string below — it will be used across all examples.</p>
+    </header>
+
+    <!-- Main string input -->
+    <section class="mb-6">
+      <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-3">
+        <label for="mainString" class="font-mono text-sm text-slate-300 whitespace-nowrap">String myString =</label>
+        <input
+          id="mainString"
+          type="text"
+          value="Hello World"
+          class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          oninput="syncAllInputs()"
+        />
+      </div>
+    </section>
+
+    <!-- SECTION 1: STRING EXPLORER -->
+    <section class="bg-slate-800/70 border border-slate-700 rounded-xl p-5 mb-6">
+      <h2 class="text-xl font-semibold mb-1">1. String Method Explorer</h2>
+      <p id="stringMethodDesc" class="text-sm text-slate-300 mb-4">Choose a method and see how it works on <span class="font-mono">myString</span>.</p>
+
+      <div class="flex flex-col md:flex-row gap-4 md:items-end mb-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Method</label>
+          <select
+            id="stringMethod"
+            class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm min-w-[200px]"
+            onchange="showStringParams()"
+          >
+            <option value="length">length()</option>
+            <option value="charAt">charAt(index)</option>
+            <option value="substring">substring(start, end)</option>
+            <option value="indexOf">indexOf(text)</option>
+            <option value="replace">replace(old, new)</option>
+            <option value="upper">toUpperCase()</option>
+            <option value="lower">toLowerCase()</option>
+            <option value="trim">trim()</option>
+          </select>
+        </div>
+
+        <div id="stringParams" class="flex-1 text-sm text-slate-200"></div>
+
+        <button
+          onclick="applyString()"
+          class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-sm font-medium text-slate-900 shadow"
+        >
+          Apply Method
+        </button>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-slate-200 mb-2">Characters &amp; Indexes</h3>
+        <div id="visualString" class="mt-3 flex flex-wrap gap-y-4"></div>
+      </div>
+
+      <div class="mt-4">
+        <h3 class="text-sm font-semibold text-slate-200 mb-2">Java code</h3>
+        <pre id="stringResult" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-emerald-300 font-mono overflow-auto">// Awaiting input…</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STRING VS STRINGBUFFER -->
+    <section class="bg-slate-800/70 border border-slate-700 rounded-xl p-5 mb-6">
+      <h2 class="text-xl font-semibold mb-1">2. String vs StringBuffer</h2>
+      <p class="text-sm text-slate-300 mb-2">Both types hold text, but you reach for them at different times:</p>
+      <ul class="list-disc pl-6 text-sm text-slate-300 mb-4 space-y-1">
+        <li><span class="font-mono">String</span>: reading or showing text that does not change much (messages, names, labels).</li>
+        <li><span class="font-mono">StringBuffer</span>: building text step-by-step (e.g. inside a loop, or when you keep adding pieces to a result).</li>
+        
+      </ul>
+
+      <p class="text-sm text-slate-300 mb-4">Why does this matter? <span class="font-mono">String</span> is <strong>immutable</strong>, which means every change (like using <span class="font-mono">+</span> or <span class="font-mono">replace()</span>) creates a <em>brand‑new</em> String in memory. This is fine for small, occasional changes. But <span class="font-mono">StringBuffer</span> is <strong>mutable</strong>: it updates the <em>same</em> text instead of copying it. So when you are building or editing text repeatedly — especially inside loops — <span class="font-mono">StringBuffer</span> avoids creating lots of temporary Strings and keeps your code simpler and more efficient.</p>
+
+      <p class="text-sm text-slate-300 mb-4"><strong>Do they have the same methods?</strong><br>They share some common operations (like converting to a String), but <span class="font-mono">StringBuffer</span> has extra methods for editing text in place — such as <span class="font-mono">append()</span>, <span class="font-mono">insert()</span>, <span class="font-mono">delete()</span>, <span class="font-mono">reverse()</span>, and <span class="font-mono">setCharAt()</span>. These do not exist on <span class="font-mono">String</span> because Strings cannot be changed once created.</p>
+
+      <div class="flex flex-col md:flex-row gap-4 md:items-end mb-4">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold mb-1">Phrase to append</label>
+          <input
+            id="addPhrase"
+            type="text"
+            value="!!!"
+            class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
+        </div>
+        <button
+          onclick="runComparison()"
+          class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-sm font-medium text-slate-900 shadow"
+        >
+          Show Difference
+        </button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-sm font-semibold mb-2">String (immutable)</h3>
+          <pre id="stringCode" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-emerald-300 font-mono overflow-auto"></pre>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold mb-2">StringBuffer (mutable)</h3>
+          <pre id="bufferCode" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-emerald-300 font-mono overflow-auto"></pre>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <h3 class="text-sm font-semibold mb-2">Final characters</h3>
+        <div id="comparisonVisual" class="mt-3 flex flex-wrap gap-y-4"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: STRINGBUFFER EDITOR -->
+    <section class="bg-slate-800/70 border border-slate-700 rounded-xl p-5 mb-10">
+      <h2 class="text-xl font-semibold mb-1">3. Interactive StringBuffer Editor</h2>
+      <p class="text-sm text-slate-300 mb-4">The buffer starts with the same text as <span class="font-mono">myString</span>. Apply methods to see how it changes.</p>
+
+      <div class="flex flex-col md:flex-row gap-4 md:items-end mb-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Method</label>
+          <select
+            id="bufferMethod"
+            class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm min-w-[220px]"
+            onchange="showBufferParams()"
+          >
+            <option value="append">append(text)</option>
+            <option value="insert">insert(index, text)</option>
+            <option value="delete">delete(start, end)</option>
+            <option value="reverse">reverse()</option>
+            <option value="setCharAt">setCharAt(index, char)</option>
+          </select>
+        </div>
+
+        <div id="bufferParams" class="flex-1 text-sm text-slate-200"></div>
+
+        <div class="flex gap-2">
+          <button
+            onclick="applyBuffer()"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-sm font-medium text-slate-900 shadow"
+          >
+            Apply
+          </button>
+          <button
+            onclick="resetBuffer()"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium text-slate-100"
+          >
+            Reset Buffer
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <h3 class="text-sm font-semibold mb-2">Buffer characters</h3>
+        <div id="bufferVisual" class="mt-3 flex flex-wrap gap-y-4"></div>
+      </div>
+
+      <div class="mt-4">
+        <h3 class="text-sm font-semibold mb-2">Generated Java code</h3>
+        <pre id="bufferLog" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-emerald-300 font-mono overflow-auto"></pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Globals for buffer section
+    let bufferValue = "";
+    let bufferLog = "";
+
+    // Escape a JS string so it is safe inside a Java string literal
+    function escapeForJavaLiteral(str) {
+      if (str == null) return "";
+      return String(str)
+        .replace(/\\/g, "\\\\")  // escape backslashes
+        .replace(/"/g, '\\"');      // escape double quotes
+    }
+
+    // Render helper
+    function renderBoxes(str, id) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      let html = "";
+      for (let i = 0; i < str.length; i++) {
+        html += `<div class="charbox"><div class="index">${i}</div>${str[i]}</div>`;
+      }
+      container.innerHTML = html || '<span class="text-xs text-slate-400">(empty string)</span>';
+    }
+
+    // Sync main string into all tools
+    function syncAllInputs() {
+      const input = document.getElementById("mainString");
+      if (!input) return;
+      const str = input.value ?? "";
+      renderBoxes(str, "visualString");
+
+      // Reset buffer to match main string whenever main changes
+      bufferValue = str;
+      const escaped = escapeForJavaLiteral(bufferValue);
+      bufferLog = `String myString = "${escaped}";\nStringBuffer sb = new StringBuffer(myString);\n`;
+      const logElem = document.getElementById("bufferLog");
+      if (logElem) logElem.textContent = bufferLog;
+      renderBoxes(bufferValue, "bufferVisual");
+
+      // Clear comparison visual
+      const comp = document.getElementById("comparisonVisual");
+      if (comp) comp.innerHTML = "";
+    }
+
+    /* SECTION 1 — STRING METHODS */
+    function showStringParams() {
+      const select = document.getElementById("stringMethod");
+      const box = document.getElementById("stringParams");
+      if (!select || !box) return;
+
+      const m = select.value;
+      box.innerHTML = "";
+
+      // Update description under the heading
+      const descEl = document.getElementById("stringMethodDesc");
+      if (descEl) {
+        if (m === "length") {
+          descEl.textContent = "Returns the number of characters in myString.";
+        } else if (m === "charAt") {
+          descEl.textContent = "Gets the character at a specific index in myString.";
+        } else if (m === "substring") {
+          descEl.textContent = "Extracts a portion of myString between two indexes.";
+        } else if (m === "indexOf") {
+          descEl.textContent = "Finds the first position of some text inside myString.";
+        } else if (m === "replace") {
+          descEl.textContent = "Replaces matching text in myString with new text.";
+        } else if (m === "upper") {
+          descEl.textContent = "Makes a new String where all letters in myString are uppercase.";
+        } else if (m === "lower") {
+          descEl.textContent = "Makes a new String where all letters in myString are lowercase.";
+        } else if (m === "trim") {
+          descEl.textContent = "Removes spaces from the start and end of myString.";
+        } else {
+          descEl.textContent = "Choose a method and see how it works on myString.";
+        }
+      }
+
+      // Parameter inputs for methods that need them
+      if (m === "charAt") {
+        box.innerHTML = '<label class="block text-xs mb-1">Index</label><input id="p1" type="number" min="0" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" />';
+      } else if (m === "substring") {
+        box.innerHTML = '<div class="flex gap-2"><div><label class="block text-xs mb-1">Start</label><input id="p1" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div><div><label class="block text-xs mb-1">End</label><input id="p2" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div></div>';
+      } else if (m === "indexOf") {
+        box.innerHTML = '<label class="block text-xs mb-1">Text to find</label><input id="p1" type="text" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-40" />';
+      } else if (m === "replace") {
+        box.innerHTML = '<div class="flex gap-2"><div><label class="block text-xs mb-1">Old text</label><input id="p1" type="text" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-32" /></div><div><label class="block text-xs mb-1">New text</label><input id="p2" type="text" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-32" /></div></div>';
+      }
+    }
+
+    function applyString() {
+      const input = document.getElementById("mainString");
+      const select = document.getElementById("stringMethod");
+      const out = document.getElementById("stringResult");
+      if (!input || !select || !out) return;
+
+      const raw = input.value ?? "";
+      const strEsc = escapeForJavaLiteral(raw);
+      const m = select.value;
+      let result = "";
+
+      // This is the string we will show in the character boxes.
+      // For methods like toUpperCase / toLowerCase / trim we want to
+      // show the changed text, so students can *see* the effect.
+      let displayStr = raw;
+      let highlightIdx = null;
+
+      try {
+        if (m === "length") {
+          result = `String myString = "${strEsc}";\nint len = myString.length();\n// len = ${raw.length}`;
+        } else if (m === "charAt") {
+          const p1 = document.getElementById("p1");
+          const index = Number(p1?.value);
+          if (!Number.isInteger(index) || index < 0 || index >= raw.length) {
+            result = "// Error: index out of range";
+          } else {
+            const ch = raw.charAt(index);
+            result = `String myString = "${strEsc}";\nchar ch = myString.charAt(${index});\n// ch = '${ch}'`;
+            highlightIdx = index;
+          }
+        } else if (m === "substring") {
+          const p1 = document.getElementById("p1");
+          const p2 = document.getElementById("p2");
+          const start = Number(p1?.value);
+          const end = Number(p2?.value);
+          if ([start, end].some(v => !Number.isInteger(v)) || start < 0 || end > raw.length || start > end) {
+            result = "// Error: invalid start/end";
+          } else {
+            const sub = raw.substring(start, end);
+            const subEsc = escapeForJavaLiteral(sub);
+            result = `String myString = "${strEsc}";\nString part = myString.substring(${start}, ${end});\n// part = "${subEsc}"`;
+          }
+        } else if (m === "indexOf") {
+          const p1 = document.getElementById("p1");
+          const text = p1?.value ?? "";
+          const textEsc = escapeForJavaLiteral(text);
+          const idx = raw.indexOf(text);
+          result = `String myString = "${strEsc}";\nint pos = myString.indexOf("${textEsc}");\n// pos = ${idx}`;
+        } else if (m === "replace") {
+          const p1 = document.getElementById("p1");
+          const p2 = document.getElementById("p2");
+          const oldText = p1?.value ?? "";
+          const newText = p2?.value ?? "";
+          const oldEsc = escapeForJavaLiteral(oldText);
+          const newEsc = escapeForJavaLiteral(newText);
+          const replaced = raw.replace(oldText, newText);
+          const replacedEsc = escapeForJavaLiteral(replaced);
+          result = `String myString = "${strEsc}";\nString changed = myString.replace("${oldEsc}", "${newEsc}");\n// changed = "${replacedEsc}"`;
+          // We could also set displayStr = replaced if you want the visual to show the changed text.
+        } else if (m === "upper") {
+          const upper = raw.toUpperCase();
+          const upperEsc = escapeForJavaLiteral(upper);
+          result = `String myString = "${strEsc}";\nString upper = myString.toUpperCase();\n// upper = "${upperEsc}"`;
+          displayStr = upper;
+        } else if (m === "lower") {
+          const lower = raw.toLowerCase();
+          const lowerEsc = escapeForJavaLiteral(lower);
+          result = `String myString = "${strEsc}";\nString lower = myString.toLowerCase();\n// lower = "${lowerEsc}"`;
+          displayStr = lower;
+        } else if (m === "trim") {
+          const trimmed = raw.trim();
+          const trimmedEsc = escapeForJavaLiteral(trimmed);
+          result = `String myString = "${strEsc}";\nString trimmed = myString.trim();\n// trimmed = "${trimmedEsc}"`;
+          displayStr = trimmed;
+        }
+      } catch (e) {
+        result = `// Error: ${e.message}`;
+      }
+
+      // Update the visual string with whatever we decided to show
+      renderBoxes(displayStr, "visualString");
+      if (highlightIdx !== null) {
+        highlightIndex(highlightIdx, "visualString");
+      }
+
+      out.textContent = result || "// No result";
+    }
+
+    function highlightIndex(i, id) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const boxes = container.children;
+      for (const b of boxes) b.classList.remove("highlight");
+      if (boxes[i]) boxes[i].classList.add("highlight");
+    }
+
+    /* SECTION 2 — STRING VS STRINGBUFFER */
+    function runComparison() {
+      const input = document.getElementById("mainString");
+      const phrase = document.getElementById("addPhrase");
+      const sCode = document.getElementById("stringCode");
+      const bCode = document.getElementById("bufferCode");
+      if (!input || !phrase || !sCode || !bCode) return;
+
+      const baseRaw = input.value ?? "";
+      const addRaw = phrase.value ?? "";
+      const baseEsc = escapeForJavaLiteral(baseRaw);
+      const addEsc = escapeForJavaLiteral(addRaw);
+
+      const code1 = `String myString = "${baseEsc}";\nmyString = myString + "${addEsc}";\nSystem.out.println(myString);`;
+      const code2 = `StringBuffer sb = new StringBuffer("${baseEsc}");\nsb.append("${addEsc}");\nString myString = sb.toString();\nSystem.out.println(myString);`;
+
+      sCode.textContent = code1;
+      bCode.textContent = code2;
+      renderBoxes(baseRaw + addRaw, "comparisonVisual");
+    }
+
+    /* SECTION 3 — BUFFER EDITOR */
+    function showBufferParams() {
+      const select = document.getElementById("bufferMethod");
+      const box = document.getElementById("bufferParams");
+      if (!select || !box) return;
+
+      const m = select.value;
+      box.innerHTML = "";
+
+      if (m === "append") {
+        box.innerHTML = '<label class="block text-xs mb-1">Text to append</label><input id="b1" type="text" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-40" />';
+      } else if (m === "insert") {
+        box.innerHTML = '<div class="flex gap-2"><div><label class="block text-xs mb-1">Index</label><input id="b1" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div><div><label class="block text-xs mb-1">Text</label><input id="b2" type="text" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-32" /></div></div>';
+      } else if (m === "delete") {
+        box.innerHTML = '<div class="flex gap-2"><div><label class="block text-xs mb-1">Start</label><input id="b1" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div><div><label class="block text-xs mb-1">End</label><input id="b2" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div></div>';
+      } else if (m === "setCharAt") {
+        box.innerHTML = '<div class="flex gap-2"><div><label class="block text-xs mb-1">Index</label><input id="b1" type="number" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-24" /></div><div><label class="block text-xs mb-1">Char</label><input id="b2" type="text" maxlength="1" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm w-16" /></div></div>';
+      }
+    }
+
+    function applyBuffer() {
+      const select = document.getElementById("bufferMethod");
+      const logElem = document.getElementById("bufferLog");
+      if (!select || !logElem) return;
+
+      const method = select.value;
+      try {
+        if (method === "append") {
+          const b1 = document.getElementById("b1");
+          const text = b1?.value ?? "";
+          bufferValue = bufferValue + text;
+          const textEsc = escapeForJavaLiteral(text);
+          bufferLog += `sb.append("${textEsc}");\n`;
+        } else if (method === "insert") {
+          const b1 = document.getElementById("b1");
+          const b2 = document.getElementById("b2");
+          const index = Number(b1?.value);
+          const text = b2?.value ?? "";
+          if (!Number.isInteger(index) || index < 0 || index > bufferValue.length) {
+            bufferLog += `// Error: insert index out of range\n`;
+          } else {
+            bufferValue = bufferValue.slice(0, index) + text + bufferValue.slice(index);
+            const textEsc = escapeForJavaLiteral(text);
+            bufferLog += `sb.insert(${index}, "${textEsc}");\n`;
+          }
+        } else if (method === "delete") {
+          const b1 = document.getElementById("b1");
+          const b2 = document.getElementById("b2");
+          const start = Number(b1?.value);
+          const end = Number(b2?.value);
+          if ([start, end].some(v => !Number.isInteger(v)) || start < 0 || end > bufferValue.length || start > end) {
+            bufferLog += `// Error: delete range invalid\n`;
+          } else {
+            bufferValue = bufferValue.slice(0, start) + bufferValue.slice(end);
+            bufferLog += `sb.delete(${start}, ${end});\n`;
+          }
+        } else if (method === "reverse") {
+          bufferValue = bufferValue.split("").reverse().join("");
+          bufferLog += `sb.reverse();\n`;
+        } else if (method === "setCharAt") {
+          const b1 = document.getElementById("b1");
+          const b2 = document.getElementById("b2");
+          const index = Number(b1?.value);
+          const ch = (b2?.value ?? "").charAt(0);
+          if (!Number.isInteger(index) || index < 0 || index >= bufferValue.length || !ch) {
+            bufferLog += `// Error: setCharAt invalid index/char\n`;
+          } else {
+            const arr = bufferValue.split("");
+            arr[index] = ch;
+            bufferValue = arr.join("");
+            bufferLog += `sb.setCharAt(${index}, '${ch}');\n`;
+          }
+        }
+      } catch (e) {
+        bufferLog += `// JS error: ${e.message}\n`;
+      }
+
+      renderBoxes(bufferValue, "bufferVisual");
+      logElem.textContent = bufferLog;
+    }
+
+    function resetBuffer() {
+      const input = document.getElementById("mainString");
+      const logElem = document.getElementById("bufferLog");
+      if (!input || !logElem) return;
+      bufferValue = input.value ?? "";
+      const escaped = escapeForJavaLiteral(bufferValue);
+      bufferLog = `String myString = "${escaped}";\nStringBuffer sb = new StringBuffer(myString);\n`;
+      logElem.textContent = bufferLog;
+      renderBoxes(bufferValue, "bufferVisual");
+    }
+
+    // Basic tests for escapeForJavaLiteral (in console only)
+    console.assert(
+      escapeForJavaLiteral('He said "Hi"') === 'He said \\\"Hi\\\"',
+      "escapeForJavaLiteral double-quote test failed"
+    );
+    console.assert(
+      escapeForJavaLiteral('C\\path') === 'C\\\\path',
+      "escapeForJavaLiteral backslash test failed"
+    );
+    console.assert(
+      escapeForJavaLiteral('He said "Hi" at C\\path') === 'He said \\\"Hi\\\" at C\\\\path',
+      "escapeForJavaLiteral combined test failed"
+    );
+
+    // Initialise (script is at the bottom so DOM is ready)
+    syncAllInputs();
+    showStringParams();
+    showBufferParams();
+  </script>
+</body>
+</html>
